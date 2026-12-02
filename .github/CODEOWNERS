@@ -1,0 +1,8 @@
+# Default owners for WorkSphere repository
+* @Muskan7651
+/server/ @Muskan7651
+/analytics_service/ @Muskan7651
+/realtime_queue_service/ @Muskan7651
+/integrations_service/ @Muskan7651
+/docker_env/ @Muskan7651
+/.github/ @Muskan7651
