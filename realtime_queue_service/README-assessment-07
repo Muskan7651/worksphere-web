@@ -1,0 +1,16 @@
+# WorkSphere Real-Time Updates & Job Queue Service (Assessment 07)
+
+Implements project task real-time update broadcasting and background job processing (`notification`, `reminder`, `analytics_sync`) with idempotency keys, bounded retries, dead-letter handling, and in-flight recovery after worker restarts.
+
+## Design Decisions
+
+- **Idempotency & Deduplication**: Duplicate real-time events (`project_id:event_id`) and duplicate background jobs (`idempotency_key`) are safely deduplicated so repeated deliveries do not cause duplicate side effects.
+- **Retries & Dead-Letter Queue (DLQ)**: Transient job failures retry up to `max_retries`; jobs that exhaust retries are moved to a dead-letter queue rather than looping infinitely or crashing the worker.
+- **Worker Restart Safety**: Jobs picked up before acknowledgement are tracked as in-flight and can be re-queued via `recover_after_restart()` when a worker restarts.
+
+## Run Tests
+
+From repository root (`worksphere-web`):
+
+```bash
+python -m unittest discover -s realtime_queue_service -v
