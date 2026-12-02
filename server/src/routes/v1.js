@@ -77,5 +77,67 @@ router.get("/orgs/:orgId/audit-events", (req, res, next) => {
     next(e);
   }
 });
+const authService = require("../services/authService");
+const authRepo = require("../repositories/authRepository");
 
+router.post("/auth/register", (req, res, next) => {
+  try {
+    const user = authService.registerUser(req.body);
+    res.status(201).json({ data: user });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/auth/login", (req, res, next) => {
+  try {
+    const session = authService.login(req.body || {});
+    res.status(200).json({ data: session });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/auth/refresh", (req, res, next) => {
+  try {
+    const session = authService.refreshSession(req.body || {});
+    res.status(200).json({ data: session });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/auth/logout", (req, res, next) => {
+  try {
+    const result = authService.logout(req.body || {});
+    res.status(200).json({ data: result });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/auth/orgs/:orgId/projects", (req, res, next) => {
+  try {
+    const principal = authService.authorizeTenantAndRole(
+      req,
+      req.params.orgId,
+      "admin"
+    );
+    const name = String(req.body?.name || "").trim();
+    if (!name) {
+      throw authRepo.makeAuthError(400, "VALIDATION_ERROR", "name is required");
+    }
+    res.status(201).json({
+      data: {
+        id: `prj_${Date.now()}`,
+        orgId: req.params.orgId,
+        name,
+        createdBy: principal.userId,
+        actorRole: principal.role,
+      },
+    });
+  } catch (e) {
+    next(e);
+  }
+});
 module.exports = router;
