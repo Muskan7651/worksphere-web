@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  python_service:
+    build:
+      context: ..
+      dockerfile: docker_env/Dockerfile.python
+      target: runtime
+    environment:
+      ANALYTICS_SERVICE_KEY: ${ANALYTICS_SERVICE_KEY}
+      REDIS_URL: ${REDIS_URL}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker_env/Dockerfile.python
+      target: runtime
+    command: ["python", "-m", "realtime_queue_service.app"]
+    environment:
+      REDIS_URL: ${REDIS_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import realtime_queue_service; print('ok')"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  node_api:
+    build:
+      context: ../server
+      dockerfile: ../docker_env/Dockerfile.node
+      target: runtime
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker_env/Dockerfile.frontend
+      target: runtime
+    environment:
+      NODE_ENV: ${NODE_ENV}
+    depends_on:
+      node_api:
+        condition: service_healthy
+    networks:
+      - worksphere_internal
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  worksphere_internal:
+    driver: bridge

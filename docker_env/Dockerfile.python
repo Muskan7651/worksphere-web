@@ -1,0 +1,14 @@
+FROM python:3.13-slim AS builder
+WORKDIR /app
+COPY analytics_service ./analytics_service
+COPY realtime_queue_service ./realtime_queue_service
+COPY integrations_service ./integrations_service
+COPY python_processing ./python_processing
+
+FROM python:3.13-slim AS runtime
+RUN useradd -m -u 10001 appuser
+WORKDIR /app
+COPY --from=builder /app /app
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "analytics_service.app:app", "--host", "0.0.0.0", "--port", "8000"]
