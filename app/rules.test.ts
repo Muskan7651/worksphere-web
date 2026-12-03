@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canAccessDashboard, validateProjectName } from "./rules.ts";
+import { canAccessDashboard, validateProjectName } from "./rules";
 
 test("empty project name returns validation error", () => {
-  assert.equal(validateProjectName(""), "Kripya project ka naam likhein.");
-  assert.equal(validateProjectName("   "), "Kripya project ka naam likhein.");
+  assert.equal(validateProjectName(""), "Name of the project");
+  assert.equal(validateProjectName("   "), "Name of the project");
 });
 
 test("valid project name passes validation", () => {
