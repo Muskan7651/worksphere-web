@@ -55,7 +55,7 @@ export default function DashboardPage() {
       <main style={{ padding: "32px", color: "#f8fafc", backgroundColor: "#090d16", minHeight: "100vh" }}>
         <h1 style={{ fontSize: "28px", marginBottom: "10px" }}>Access Restricted</h1>
         <p style={{ color: "#fca5a5", marginBottom: "16px" }}>
-          Yeh page protected hai. Dashboard dekhne ke liye pehle login/role select karo.
+          This page is protected . Firstly Login and choose your designation.
         </p>
         <Link
           href="/login"
@@ -106,7 +106,7 @@ export default function DashboardPage() {
         Dashboard — {ROLE_LABELS[role]}
       </h1>
       <p style={{ color: "#cbd5e1", marginBottom: "20px" }}>
-        Aapke role ke hisaab se available sections:
+        Available sections according to your designation:
       </p>
 
       <ul style={{ paddingLeft: "20px" }}>

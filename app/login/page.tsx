@@ -28,7 +28,7 @@ export default function LoginPage() {
         WorkSphere Login
       </h1>
       <p style={{ marginBottom: "20px", color: "#cbd5e1" }}>
-        Ek role chuno aur dashboard par jao:
+        Choose your designation:
       </p>
 
       <form onSubmit={handleLogin}>

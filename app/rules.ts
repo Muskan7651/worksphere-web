@@ -1,6 +1,6 @@
 export function validateProjectName(name: string): string | null {
   if (!name.trim()) {
-    return "Kripya project ka naam likhein.";
+    return "Name of the project.";
   }
   return null;
 }
